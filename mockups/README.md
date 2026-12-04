@@ -1,6 +1,6 @@
 # Mockups: Loopstation Kids
 
-Stand: 22. November 2026 (Version 1.2.0). Grundlage der Mockups 01 bis 16: `loopstation-kids-verbesserungsplan.md` (finale Fassung, Commit 612de85). Die Mockups L2-01 bis L2-09 zeigen die Elternansicht ab 1.2.0 (Loopstation 2, siehe unten).
+Stand: 22. November 2026 (Version 1.2.0). Die Mockups L2-01 bis L2-09 zeigen die Elternansicht ab 1.2.0 (Loopstation 2, siehe unten).
 Farben, Schrift-Gewichte und Grundaufbau sind aus der bestehenden GUI übernommen (`loopstation/gui/widgets.py`, `main_window.py`, `pad_button.py`): dunkler Hintergrund `#0E0E10`, Flächen `#26262B`, Padfarben weiß/gelb/grün/rot, Modus-Akzente grün/rot/blau/orange/lila, farbiger Rahmen im Modus-Akzent.
 
 Jede Datei ist **1280 × 800 px Oberfläche plus ein heller Beschriftungsstreifen unten** (Titel, Plan-Abschnitt, Hinweise). Der Streifen gehört **nicht** zur App.
