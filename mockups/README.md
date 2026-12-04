@@ -1,9 +1,9 @@
 # Mockups: Loopstation Kids
 
-Stand: 22. November 2026 (Version 1.2.0). Grundlage der Mockups 01 bis 16: `loopstation-kids-verbesserungsplan.md` (finale Fassung, Commit 612de85). Die Mockups L2-01 bis L2-09 zeigen die Elternansicht ab 1.2.0 (Loopstation 2, siehe unten).
+Stand: 22. November 2026 (Version 1.2.0). Die Mockups L2-01 bis L2-09 zeigen die Elternansicht ab 1.2.0 (Loopstation 2, siehe unten).
 Farben, Schrift-Gewichte und Grundaufbau sind aus der bestehenden GUI übernommen (`loopstation/gui/widgets.py`, `main_window.py`, `pad_button.py`): dunkler Hintergrund `#0E0E10`, Flächen `#26262B`, Padfarben weiß/gelb/grün/rot, Modus-Akzente grün/rot/blau/orange/lila, farbiger Rahmen im Modus-Akzent.
 
-Jede Datei ist **1280 × 800 px Oberfläche plus ein heller Beschriftungsstreifen unten** (Titel, Plan-Abschnitt, Hinweise). Der Streifen gehört **nicht** zur App.
+Jede Datei ist **1280 × 800 px Oberfläche plus ein heller Beschriftungsstreifen unten** (Titel, Abschnittsverweis, Hinweise). Der Streifen gehört **nicht** zur App.
 
 ## Loopstation 2: die Elternansicht ab 1.2.0
 
@@ -28,7 +28,7 @@ Die Kinderseite (01 bis 07) gilt weiter. Die Eltern-Mockups 08 bis 16 zeigen den
 
 ### Dateien
 
-| Datei | Ansicht | Plan-Abschnitte |
+| Datei | Ansicht | Abschnittsverweise |
 |---|---|---|
 | `01_kinderseite_spielen.svg` | Kinderseite, Grundansicht: Modusleiste, 12 große Pads, Zurück / Wiederholen / Alles still, ruhiger Puls, Lautstärke rechts oben, kleines Eltern-Schloss | §3, §6.3, §9.1, §2.2 Regel 7 |
 | `02_kinderseite_aufnahme_zu_laut.svg` | Aufnahme läuft: Restsekunden, Fortschrittsbalken, grobe 3-Stufen-Pegelanzeige, „zu laut“-Schild (Form + Farbe + Wort) | §7 (1), §3.1, §2.2 Regel 5 |
@@ -70,7 +70,7 @@ Die Kinderseite (01 bis 07) gilt weiter. Die Eltern-Mockups 08 bis 16 zeigen den
 - MP3 erscheint ausgegraut mit Grund, wenn ffmpeg fehlt (§4).
 - Auf Linux/macOS zeigt die Karte „Audio-System“ die dortigen Host-APIs (ALSA bzw. CoreAudio, §11.1); das Mockup zeigt die Windows-Variante.
 
-**Gestaltungsentscheidungen, die der Plan offen lässt (bitte bestätigen oder ändern)**
+**Gestaltungsentscheidungen, die offen sind (bitte bestätigen oder ändern)**
 1. **Eltern-Zugang:** kleines Schloss unten rechts, 2 Sekunden halten, dann Rechenaufgabe (§3 nennt nur „einfaches Parental Gate“).
 2. **„Alle löschen“** ist von der Kinderseite in den Elternbereich gewandert (Mockup 12), weil §3 die Kinderseite auf Pads, Modi, Zurück, Alles still, Lautstärke und Puls begrenzt. Heute liegt der Knopf noch auf der Kinderseite.
 3. **Pad-Undo-Geste:** als sichtbares Abzeichen am zuletzt geänderten Pad skizziert; die Feingestaltung soll laut §16 mit Kindern getestet werden.
