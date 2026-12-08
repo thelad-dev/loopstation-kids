@@ -4,7 +4,7 @@ Kindgerechte Loopstation im Novation-Launchpad-Stil: 12 große Pads (4 × 3), Ge
 
 ## Herunterladen
 
-Fertige Versionen stehen unter [Releases](https://github.com/thelad-dev/loopstation-kids/releases): für Windows der Installer `Loopstation-Setup-<Version>.exe` (siehe [Windows](#windows)), für macOS `Loopstation-<Version>-macos-arm64.dmg` (Apple-Chip) oder `Loopstation-<Version>-macos-intel.dmg` (siehe [macOS](#macos)), für Linux das Quellcode-Archiv, darin `scripts/install-linux.sh` (siehe [Linux-Installation](#linux-installation)).
+Fertige Versionen stehen unter [Releases](https://github.com/thelad-dev/loopstation-kids/releases): für Windows der Installer `Loopstation-Setup-<Version>.exe` (siehe [Windows](#windows)), für macOS (erst bei Releases nach 1.2.0) `Loopstation-<Version>-macos-arm64.dmg` (Apple-Chip) oder `Loopstation-<Version>-macos-intel.dmg` (siehe [macOS](#macos)), für Linux das Quellcode-Archiv, darin `scripts/install-linux.sh` (siehe [Linux-Installation](#linux-installation)).
 
 ## Start
 
@@ -46,7 +46,7 @@ Das Ergebnis liegt in `dist\Loopstation-Setup-1.2.0.exe`. Gebündelt wird mit Py
 
 ## macOS
 
-Für den Mac gibt es die App als Abbild (`.dmg`); Python muss nicht installiert sein. Welche Datei passt, steht unter Apple-Menü → „Über diesen Mac“: bei „Chip: Apple M…“ die mit `arm64`, bei „Prozessor: … Intel …“ die mit `intel`. Nötig ist macOS 14 (Sonoma) oder neuer. Die App entsteht in GitHub Actions (Workflow `macos-app`, bei einem Tag `v<Version>` oder per Hand gestartet) und liegt dort als Artefakt; bei einem Tag zusätzlich als Entwurf eines Releases. Pull Requests, die den Bau betreffen, bauen und starten sie ebenfalls.
+Für den Mac gibt es die App als Abbild (`.dmg`), in den Releases erst nach 1.2.0; Python muss nicht installiert sein. Welche Datei passt, steht unter Apple-Menü → „Über diesen Mac“: bei „Chip: Apple M…“ die mit `arm64`, bei „Prozessor: … Intel …“ die mit `intel`. Nötig ist macOS 14 (Sonoma) oder neuer. Die App entsteht in GitHub Actions (Workflow `macos-app`, bei einem Tag `v<Version>` oder per Hand gestartet) und liegt dort als Artefakt; bei einem Tag zusätzlich als Entwurf eines Releases. Pull Requests, die den Bau betreffen, bauen und starten sie ebenfalls.
 
 Installieren: die `.dmg` öffnen und „Loopstation“ auf „Programme“ ziehen.
 
@@ -131,7 +131,7 @@ Was sich für Bestandsnutzer ändert:
 Vor dem Update den Datenordner kopieren (Windows `%LOCALAPPDATA%\Loopstation`, macOS `~/Library/Application Support/Loopstation`, Linux-Installation `~/.local/share/loopstation-kids/` ohne `venv/`, aus dem Quellcode `settings.toml`, `samples/` und `data/` im Startordner). Zurück geht es dann so:
 
 - **Windows:** den alten Installer (z. B. `Loopstation-Setup-1.0.0.exe` aus den Releases) über die neue Installation laufen lassen, dann den gesicherten Datenordner zurückkopieren.
-- **macOS:** die App durch die aus der alten `.dmg` ersetzen, dann den gesicherten Datenordner zurückkopieren.
+- **macOS:** die App durch die aus der alten `.dmg` ersetzen (gibt es nur für Releases nach 1.2.0), dann den gesicherten Datenordner zurückkopieren.
 - **Linux:** das Archiv der alten Version entpacken bzw. `git checkout v1.0.0`, `scripts/install-linux.sh` erneut aufrufen, gesicherte Daten zurückkopieren.
 - **Aus dem Quellcode:** `git checkout v1.0.0`, `pip install -r requirements.txt`.
 
