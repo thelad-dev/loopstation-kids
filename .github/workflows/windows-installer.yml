@@ -197,6 +197,10 @@ jobs:
     if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
+    # Shared with macos-app.yml: one release job after the other, so a tag gets exactly one draft.
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -213,5 +217,5 @@ jobs:
             gh release upload "$TAG" Loopstation-Setup-*.exe --clobber
           else
             gh release create "$TAG" Loopstation-Setup-*.exe --draft --title "Loopstation $TAG" \
-              --notes "Windows-Installer, nicht signiert (SmartScreen-Hinweis siehe README)."
+              --notes "Windows und macOS, nicht signiert (wie man beim ersten Mal öffnet, steht in der README)."
           fi

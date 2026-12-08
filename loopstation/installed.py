@@ -1,16 +1,18 @@
-"""Entry point of the installed app (the Windows build made with PyInstaller).
+"""Entry point of the installed app (the Windows and macOS builds made with PyInstaller).
 
 ``python -m loopstation`` works in the folder it is started from. An installed
 app cannot do that: the program folder is read-only for normal users and is
 replaced by every update. This entry point therefore
 
-- uses a data folder in the user profile (``%LOCALAPPDATA%\\Loopstation``),
+- uses a data folder in the user profile (``%LOCALAPPDATA%\\Loopstation`` on Windows,
+  ``~/Library/Application Support/Loopstation`` on macOS),
 - copies the commented default ``settings.toml`` there on first start and never
   overwrites an existing one,
 - changes into that folder, so ``settings.toml``, ``samples/`` and ``data/``
   live there and survive updates and uninstalling,
 - writes output to ``loopstation.log`` in that folder when the app has no
-  console (a windowed exe has ``sys.stderr = None``),
+  console (a windowed exe has ``sys.stderr = None``; a ``.app`` opened from the Finder has
+  streams that lead nowhere),
 
 and then runs the normal ``loopstation.app.main``.
 """
@@ -32,13 +34,16 @@ LOG_NAME = "loopstation.log"
 LOG_MAX_BYTES = 1_000_000
 
 
-def user_data_dir(environ: Mapping[str, str] | None = None) -> Path:
+def user_data_dir(environ: Mapping[str, str] | None = None, platform: str | None = None) -> Path:
     """Folder for settings, recordings and the event log of the installed app."""
     env = os.environ if environ is None else environ
+    if (platform or sys.platform) == "darwin":
+        home = Path(env.get("HOME") or Path.home())
+        return home / "Library" / "Application Support" / APP_DIR_NAME
     for key in ("LOCALAPPDATA", "APPDATA"):
         if env.get(key):
             return Path(env[key]) / APP_DIR_NAME
-    # Not Windows: only used when the bundle is tried out on Linux.
+    # Linux: only used when the bundle is tried out there.
     base = env.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
     return Path(base) / APP_DIR_NAME
 
@@ -90,15 +95,21 @@ def absolute_config_arg(argv: list[str], cwd: Path) -> list[str]:
     return result
 
 
+def lacks_console() -> bool:
+    """Whether what the app prints would be lost and has to go into the log file."""
+    if sys.stderr is None or sys.stdout is None:
+        return True
+    # macOS gives an app opened from the Finder real streams that nobody reads.
+    return sys.platform == "darwin" and getattr(sys, "frozen", False) and not sys.stderr.isatty()
+
+
 def main(argv: list[str] | None = None) -> int:
     args = absolute_config_arg(sys.argv[1:] if argv is None else argv, Path.cwd())
     data_dir = user_data_dir()
     prepare_data_dir(data_dir, bundled_settings())
     os.chdir(data_dir)
-    if sys.stderr is None or sys.stdout is None:
-        log = open_log(data_dir)
-        sys.stdout = sys.stdout or log
-        sys.stderr = sys.stderr or log
+    if lacks_console():
+        sys.stdout = sys.stderr = open_log(data_dir)
 
     from loopstation.app import main as app_main
 
