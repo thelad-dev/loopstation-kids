@@ -160,6 +160,12 @@ jobs:
             fi
           }
 
+          # Nobody can answer the microphone question on a runner, and the app waits for the answer
+          # before it shows its window: allow it up front, as the user's click would.
+          sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" \
+            "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, flags)
+             VALUES ('kTCCServiceMicrophone', '$(plutil -extract CFBundleIdentifier raw dist/Loopstation.app/Contents/Info.plist)', 0, 2, 4, 1, 0);"
+
           install_app
           start_and_stop
           for file in settings.toml data/events.jsonl; do
