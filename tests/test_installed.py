@@ -131,13 +131,12 @@ def load_make_icon():
     return make_icon
 
 
-def test_make_icon_writes_a_multi_size_ico(tmp_path: Path) -> None:
+def test_make_icon_writes_a_multi_size_ico(tmp_path: Path, qapp) -> None:
     import struct
 
-    from PySide6.QtGui import QGuiApplication, QImage
+    from PySide6.QtGui import QImage
 
     make_icon = load_make_icon()
-    _app = QGuiApplication.instance() or QGuiApplication([])
     out = tmp_path / "icon.ico"
     assert make_icon.main([str(out)]) == 0
     data = out.read_bytes()
@@ -148,13 +147,12 @@ def test_make_icon_writes_a_multi_size_ico(tmp_path: Path) -> None:
     assert not QImage(str(out)).isNull()
 
 
-def test_make_icon_writes_an_icns_for_macos(tmp_path: Path) -> None:
+def test_make_icon_writes_an_icns_for_macos(tmp_path: Path, qapp) -> None:
     import struct
 
-    from PySide6.QtGui import QGuiApplication, QImage
+    from PySide6.QtGui import QImage
 
     make_icon = load_make_icon()
-    _app = QGuiApplication.instance() or QGuiApplication([])
     out = tmp_path / "icon.icns"
     assert make_icon.main([str(out)]) == 0
     data = out.read_bytes()
