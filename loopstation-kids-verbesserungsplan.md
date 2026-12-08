@@ -20,7 +20,7 @@ Was die App **bereits** kann:
 - Audio: getrennte PortAudio-Input- und Output-Streams, Mono float32, hartes `np.clip` auf den Mix, `latency_ms = "auto"` addiert gemeldete Ein- und Ausgangslatenz. Keine Gerätewahl, kein Regler, keine Peak-Anzeige. Die Loop-Naht springt in `_mix_voice` hart von Ende auf Position 0.
 - Einstellungen nur als kommentiertes `settings.toml`; Änderung verlangt laut Dateikommentar einen Neustart. Es gibt noch keine Kind/Eltern-Trennung in der GUI.
 - Komplett lokal, ohne Konto und ohne Internet. Start-/Stopp-Pieps sind über `sound_effects` abschaltbar, der Start-Ton zusätzlich über `record_start_tone` (Elternbereich, Lautstärke & Pegel).
-- Unterstützte Paketierung heute: Windows-Installer (PyInstaller + Inno Setup) und Linux-Installskript. Kein offizielles macOS-Bundle.
+- Unterstützte Plattformen und Pakete: siehe [README](README.md#plattformen-und-audio).
 
 Der Plan erweitert dieses Fundament; er ersetzt es nicht durch eine DAW.
 
