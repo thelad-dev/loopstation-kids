@@ -4,7 +4,7 @@ Kindgerechte Loopstation im Novation-Launchpad-Stil: 12 große Pads (4 × 3), Ge
 
 ## Herunterladen
 
-Fertige Versionen stehen unter [Releases](https://github.com/thelad-dev/loopstation-kids/releases): für Windows der Installer `Loopstation-Setup-<Version>.exe` (siehe [Windows](#windows)), für macOS (erst bei Releases nach 1.2.0) `Loopstation-<Version>-macos-arm64.dmg` (Apple-Chip) oder `Loopstation-<Version>-macos-intel.dmg` (siehe [macOS](#macos)), für Linux das Quellcode-Archiv, darin `scripts/install-linux.sh` (siehe [Linux-Installation](#linux-installation)).
+Fertige Versionen stehen unter [Releases](https://github.com/thelad-dev/loopstation-kids/releases): für Windows der Installer `Loopstation-Setup-<Version>.exe` (siehe [Windows](#windows)), für macOS (ab 1.3.0) `Loopstation-<Version>-macos-arm64.dmg` (Apple-Chip) oder `Loopstation-<Version>-macos-intel.dmg` (siehe [macOS](#macos)), für Linux das Quellcode-Archiv, darin `scripts/install-linux.sh` (siehe [Linux-Installation](#linux-installation)).
 
 ## Start
 
@@ -39,14 +39,14 @@ Selbst bauen (unter Windows, mit Python 3.12 und [Inno Setup 6](https://jrsoftwa
 pip install -c packaging/windows/constraints.txt -r requirements.txt -r packaging/windows/requirements-build.txt
 python packaging/windows/make_icon.py build/loopstation.ico
 pyinstaller --noconfirm packaging/windows/loopstation.spec
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.2.0 packaging\windows\loopstation.iss
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=1.3.0 packaging\windows\loopstation.iss
 ```
 
-Das Ergebnis liegt in `dist\Loopstation-Setup-1.2.0.exe`. Gebündelt wird mit PyInstaller als Ordner (nicht als Einzeldatei), damit die App schnell startet und nichts nach `%TEMP%` entpacken muss.
+Das Ergebnis liegt in `dist\Loopstation-Setup-1.3.0.exe`. Gebündelt wird mit PyInstaller als Ordner (nicht als Einzeldatei), damit die App schnell startet und nichts nach `%TEMP%` entpacken muss.
 
 ## macOS
 
-Für den Mac gibt es die App als Abbild (`.dmg`), in den Releases erst nach 1.2.0; Python muss nicht installiert sein. Welche Datei passt, steht unter Apple-Menü → „Über diesen Mac“: bei „Chip: Apple M…“ die mit `arm64`, bei „Prozessor: … Intel …“ die mit `intel`. Nötig ist macOS 14 (Sonoma) oder neuer. Die App entsteht in GitHub Actions (Workflow `macos-app`, bei einem Tag `v<Version>` oder per Hand gestartet) und liegt dort als Artefakt; bei einem Tag zusätzlich als Entwurf eines Releases. Pull Requests, die den Bau betreffen, bauen und starten sie ebenfalls.
+Für den Mac gibt es die App als Abbild (`.dmg`), in den Releases ab 1.3.0; Python muss nicht installiert sein. Welche Datei passt, steht unter Apple-Menü → „Über diesen Mac“: bei „Chip: Apple M…“ die mit `arm64`, bei „Prozessor: … Intel …“ die mit `intel`. Nötig ist macOS 14 (Sonoma) oder neuer. Die App entsteht in GitHub Actions (Workflow `macos-app`, bei einem Tag `v<Version>` oder per Hand gestartet) und liegt dort als Artefakt; bei einem Tag zusätzlich als Entwurf eines Releases. Pull Requests, die den Bau betreffen, bauen und starten sie ebenfalls.
 
 Installieren: die `.dmg` öffnen und „Loopstation“ auf „Programme“ ziehen.
 
@@ -125,13 +125,14 @@ Was sich für Bestandsnutzer ändert:
 - **Kein Piepen mehr auf der Aufnahme (1.1.3):** Der Start-Ton klingt vollständig aus, bevor die Aufnahme beginnt (sie startet dadurch einen Moment nach dem Druck), und der leise Metronom-Ton schweigt, solange aufgenommen wird; der Start-Ton lässt sich im Elternbereich (Lautstärke & Pegel, „Aufnahmestart-Ton“, `record_start_tone`) abschalten (ab 1.2.0 unter „System“ und im Detailfeld, Reiter „Aufnahme“).
 - **Auf der Kinderseite neu:** „Wiederholen“, das Zurück-Abzeichen am Pad, der freie Modus per langem Halten und das rote „zu laut“-Zeichen. Am Launchpad wirkt ein kurzer Tipp jetzt beim Loslassen.
 - **Neue Elternansicht (1.2.0):** Der Elternbereich ist keine eigene Seite mit Liste links mehr, sondern ein zweiter Zustand desselben Fensters mit den Pads in der Mitte (siehe [Elternbereich](#elternbereich)). Die früheren Bereiche sind Werkzeuge mit Seitenleiste geworden (Verlauf, Sets, Export, Pegel, Geräte, System, Takt); was unter „Erweitert“ lag (Wellenform, Marker, Kürzen), steht im Detailfeld des gewählten Pads. Die Kinderseite ist unverändert, `settings.toml`, Protokoll und Sets bleiben gültig.
+- **Mac-App (1.3.0):** Die Releases enthalten jetzt neben dem Windows-Installer auch die Loopstation als `.dmg` für Macs mit Apple-Chip und mit Intel (siehe [macOS](#macos)). An der Bedienung ändert sich nichts.
 
 ### Zurück zur vorigen Version
 
 Vor dem Update den Datenordner kopieren (Windows `%LOCALAPPDATA%\Loopstation`, macOS `~/Library/Application Support/Loopstation`, Linux-Installation `~/.local/share/loopstation-kids/` ohne `venv/`, aus dem Quellcode `settings.toml`, `samples/` und `data/` im Startordner). Zurück geht es dann so:
 
 - **Windows:** den alten Installer (z. B. `Loopstation-Setup-1.0.0.exe` aus den Releases) über die neue Installation laufen lassen, dann den gesicherten Datenordner zurückkopieren.
-- **macOS:** die App durch die aus der alten `.dmg` ersetzen (gibt es nur für Releases nach 1.2.0), dann den gesicherten Datenordner zurückkopieren.
+- **macOS:** die App durch die aus der alten `.dmg` ersetzen (gibt es nur für Releases ab 1.3.0), dann den gesicherten Datenordner zurückkopieren.
 - **Linux:** das Archiv der alten Version entpacken bzw. `git checkout v1.0.0`, `scripts/install-linux.sh` erneut aufrufen, gesicherte Daten zurückkopieren.
 - **Aus dem Quellcode:** `git checkout v1.0.0`, `pip install -r requirements.txt`.
 
