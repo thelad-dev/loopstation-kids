@@ -166,7 +166,11 @@ def test_make_icon_writes_an_icns_for_macos(tmp_path: Path, qapp) -> None:
         assert image.pixelColor(0, 0).alpha() == 0  # macOS icons keep a transparent margin
         sizes[kind] = image.width()
         offset += length
-    assert sizes == dict(make_icon.ICNS_TYPES)
+    # Pixel size of each element type as the ICNS format defines it.
+    assert sizes == {
+        b"ic11": 32, b"ic12": 64, b"ic07": 128, b"ic13": 256,
+        b"ic08": 256, b"ic14": 512, b"ic09": 512, b"ic10": 1024,
+    }
 
 
 def test_config_arg_is_resolved_against_start_folder(tmp_path: Path) -> None:
