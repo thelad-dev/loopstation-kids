@@ -4,7 +4,7 @@ Kindgerechte Loopstation im Novation-Launchpad-Stil: 12 große Pads (4 × 3), Ge
 
 ## Herunterladen
 
-Fertige Versionen stehen unter [Releases](https://github.com/thelad-dev/loopstation-kids/releases): für Windows der Installer `Loopstation-Setup-<Version>.exe` (siehe [Windows](#windows)), für Linux das Quellcode-Archiv, darin `scripts/install-linux.sh` (siehe [Linux-Installation](#linux-installation)).
+Fertige Versionen stehen unter [Releases](https://github.com/thelad-dev/loopstation-kids/releases): für Windows der Installer `Loopstation-Setup-<Version>.exe` (siehe [Windows](#windows)), für macOS `Loopstation-<Version>-macos-arm64.dmg` (Apple-Chip) oder `Loopstation-<Version>-macos-intel.dmg` (siehe [macOS](#macos)), für Linux das Quellcode-Archiv, darin `scripts/install-linux.sh` (siehe [Linux-Installation](#linux-installation)).
 
 ## Start
 
@@ -44,6 +44,34 @@ pyinstaller --noconfirm packaging/windows/loopstation.spec
 
 Das Ergebnis liegt in `dist\Loopstation-Setup-1.2.0.exe`. Gebündelt wird mit PyInstaller als Ordner (nicht als Einzeldatei), damit die App schnell startet und nichts nach `%TEMP%` entpacken muss.
 
+## macOS
+
+Für den Mac gibt es die App als Abbild (`.dmg`); Python muss nicht installiert sein. Welche Datei passt, steht unter Apple-Menü → „Über diesen Mac“: bei „Chip: Apple M…“ die mit `arm64`, bei „Prozessor: … Intel …“ die mit `intel`. Nötig ist macOS 14 (Sonoma) oder neuer. Die App entsteht in GitHub Actions (Workflow `macos-app`, bei einem Tag `v<Version>` oder per Hand gestartet) und liegt dort als Artefakt; bei einem Tag zusätzlich als Entwurf eines Releases. Pull Requests, die den Bau betreffen, bauen und starten sie ebenfalls.
+
+Installieren: die `.dmg` öffnen und „Loopstation“ auf „Programme“ ziehen.
+
+**Beim ersten Mal öffnen.** Die App ist nicht mit einem Apple-Entwicklerkonto signiert und nicht von Apple geprüft, deshalb hält macOS sie beim ersten Start auf:
+
+1. „Loopstation“ im Ordner „Programme“ doppelt anklicken. Es erscheint die Meldung, dass die App nicht geöffnet wurde bzw. nicht überprüft werden kann. Mit „Fertig“ schließen (nicht in den Papierkorb legen).
+2. Systemeinstellungen → „Datenschutz & Sicherheit“ öffnen und nach unten rollen. Dort steht, dass „Loopstation“ blockiert wurde: „Dennoch öffnen“ wählen und mit dem Kennwort bestätigen.
+3. Beim Mikrofon-Zugriff „Erlauben“ wählen.
+
+Danach startet die App normal per Doppelklick. Unter macOS 14 genügt statt Schritt 1 und 2 auch: im Finder mit der rechten Maustaste auf die App → „Öffnen“ → „Öffnen“. Meldet macOS, die App sei „beschädigt“, hilft im Programm „Terminal“ der Befehl `xattr -dr com.apple.quarantine /Applications/Loopstation.app`. Nur bei einer App tun, die wirklich aus diesem Projekt stammt ([Releases](https://github.com/thelad-dev/loopstation-kids/releases) oder Workflow-Artefakt).
+
+- Einstellungen, Aufnahmen und Ereignis-Protokoll liegen in `~/Library/Application Support/Loopstation` (`settings.toml`, `samples/`, `data/`), außerhalb der App. Im Finder: „Gehe zu“ → „Gehe zum Ordner …“. Meldungen der App stehen dort in `loopstation.log`.
+- Bleibt die Aufnahme stumm: Systemeinstellungen → „Datenschutz & Sicherheit“ → „Mikrofon“ → „Loopstation“ einschalten, dann die App neu starten. Weil die App nicht signiert ist, kann macOS nach einem Update erneut fragen.
+- Wo in dieser Anleitung „Strg“ steht, ist am Mac die Befehlstaste (⌘) gemeint; „Entf“ ist fn + Löschtaste.
+- Rubber Band ist nicht enthalten und lässt sich in der Mac-App nicht nachladen; es läuft der einfache Stretch (siehe [Stretch-Engine](#stretch-engine-rubber-band)).
+- Die Mac-App wird auf den Rechnern von GitHub gebaut, gestartet und aktualisiert. Auf einem echten Mac mit Mikrofon, Lautsprecher und Launchpad ist sie noch nicht erprobt.
+
+Selbst bauen (auf einem Mac, mit Python 3.12; das Ergebnis passt zum Prozessor dieses Macs):
+
+```bash
+pip install -c packaging/windows/constraints.txt -r requirements.txt -r packaging/windows/requirements-build.txt
+python packaging/windows/make_icon.py build/loopstation.icns
+pyinstaller --noconfirm packaging/macos/loopstation.spec   # Ergebnis: dist/Loopstation.app
+```
+
 ## Linux-Installation
 
 `scripts/install-linux.sh` installiert die Loopstation aus diesem Ordner für den aktuellen Benutzer, samt Startbefehl und Menüeintrag:
@@ -77,6 +105,8 @@ Für alle, die die Loopstation schon installiert haben (etwa Version 1.0.0). Auf
 
 **Windows:** den neuen `Loopstation-Setup-<Version>.exe` einfach über die bestehende Installation laufen lassen; vorher die Loopstation beenden. Der Installer ersetzt nur das Programm. `settings.toml`, `samples/` und `data/` liegen in `%LOCALAPPDATA%\Loopstation` und bleiben unangetastet; eine vorhandene `settings.toml` wird nie überschrieben. Die installierte Version steht unter Einstellungen → Apps → Installierte Apps (bzw. „Apps & Features“) bei „Loopstation“.
 
+**macOS:** die Loopstation beenden, die neue `.dmg` öffnen, „Loopstation“ auf „Programme“ ziehen und „Ersetzen“ wählen. `settings.toml`, `samples/` und `data/` in `~/Library/Application Support/Loopstation` bleiben unangetastet. Beim ersten Start der neuen Version gilt wieder [Beim ersten Mal öffnen](#macos).
+
 **Linux (mit `install-linux.sh`):** den neuen Stand holen (neues Quellcode-Archiv aus den Releases entpacken oder im geklonten Ordner `git pull`) und von dort `scripts/install-linux.sh` erneut aufrufen. Das Skript baut die Python-Umgebung neu, installiert die Abhängigkeiten der neuen Version und ergänzt fehlende Systempakete; die alte Installation bleibt bis zum erfolgreichen Abschluss bestehen. `settings.toml`, `samples/` und `data/` in `~/.local/share/loopstation-kids/` bleiben, eine vorhandene `settings.toml` wird nicht überschrieben.
 
 **Aus dem Quellcode:** im Ordner `git pull`, dann in der bestehenden Umgebung `pip install -r requirements.txt` (die neue Version braucht `sounddevice` ab 0.5.1; pip hebt es dabei an). Die Daten liegen wie bisher im Startordner bzw. in `data_dir`. Die Version steht in `pyproject.toml`.
@@ -98,9 +128,10 @@ Was sich für Bestandsnutzer ändert:
 
 ### Zurück zur vorigen Version
 
-Vor dem Update den Datenordner kopieren (Windows `%LOCALAPPDATA%\Loopstation`, Linux-Installation `~/.local/share/loopstation-kids/` ohne `venv/`, aus dem Quellcode `settings.toml`, `samples/` und `data/` im Startordner). Zurück geht es dann so:
+Vor dem Update den Datenordner kopieren (Windows `%LOCALAPPDATA%\Loopstation`, macOS `~/Library/Application Support/Loopstation`, Linux-Installation `~/.local/share/loopstation-kids/` ohne `venv/`, aus dem Quellcode `settings.toml`, `samples/` und `data/` im Startordner). Zurück geht es dann so:
 
 - **Windows:** den alten Installer (z. B. `Loopstation-Setup-1.0.0.exe` aus den Releases) über die neue Installation laufen lassen, dann den gesicherten Datenordner zurückkopieren.
+- **macOS:** die App durch die aus der alten `.dmg` ersetzen, dann den gesicherten Datenordner zurückkopieren.
 - **Linux:** das Archiv der alten Version entpacken bzw. `git checkout v1.0.0`, `scripts/install-linux.sh` erneut aufrufen, gesicherte Daten zurückkopieren.
 - **Aus dem Quellcode:** `git checkout v1.0.0`, `pip install -r requirements.txt`.
 
@@ -108,13 +139,13 @@ Ohne Sicherung: Version 1.0.0 lehnt eine `settings.toml` mit Schlüsseln ab, die
 
 ## Plattformen und Audio
 
-Unterstützt werden Linux und Windows. macOS ist geplant, aber noch nicht gebaut oder getestet.
+Unterstützt werden Linux und Windows. Die [macOS](#macos)-App gibt es, sie ist aber noch nicht auf echter Mac-Hardware erprobt.
 
 | Plattform | Audio-System (Standard zuerst) | Hinweise |
 |---|---|---|
 | Windows 10/11 | WASAPI (Shared), DirectSound, MME, optional ASIO | WASAPI teilt das Gerät mit anderen Programmen und rechnet die Abtastrate bei Bedarf um. ASIO nur für Audio-Interfaces mit eigenem Treiber, siehe unten. |
 | Linux | ALSA, JACK (falls vorhanden) | Unter PipeWire oder PulseAudio läuft der Ton über deren ALSA-Anbindung; die App muss dafür nichts Besonderes tun. Kein ASIO. |
-| macOS | - | später |
+| macOS 14 oder neuer | Core Audio | Apple-Chip und Intel. Noch nicht auf echter Hardware erprobt. |
 
 Aufnahme- und Wiedergabegerät sowie das Audio-System wählen Erwachsene in der Elternansicht im Werkzeug „Geräte“ (`input_device`, `output_device`, `audio_hostapi`; leer heißt Systemstandard). Ein Wechsel greift sofort: die Audio-Streams starten kurz neu, `latency_ms = "auto"` wird für das neue Gerät neu bestimmt. Geräte werden per Name gemerkt; fehlt ein Gerät beim Start, nimmt die App den Systemstandard und sagt es.
 
@@ -127,7 +158,7 @@ Aufnahme- und Wiedergabegerät sowie das Audio-System wählen Erwachsene in der 
 - Am besten dasselbe Gerät (etwa ein USB-Headset oder ein Interface) für Aufnahme und Wiedergabe: zwei getrennte Geräte können gegeneinander driften.
 - Ist eine Aufnahme zu laut, zeigt das Pad ein rotes Zeichen; im Elternbereich stehen Pegelanzeige, Mikrofonpegel (`input_gain_db`), automatischer Aufnahmepegel (`auto_gain`) und die zuletzt zu lauten Aufnahmen.
 - Die Obergrenze (`max_level_db`) begrenzt die Amplitude im Rechner (dB(FS)), nicht den Schalldruck am Ohr. Den bestimmen auch Systemlautstärke und Kopfhörer; für Kinder am besten Kopfhörer mit eigener Lautstärkebegrenzung.
-- Windows fragt beim ersten Aufnehmen eventuell nach dem Mikrofon-Zugriff (siehe [Windows](#windows)). Unter Linux muss das Mikrofon im Audio-Server des Desktops (PipeWire/PulseAudio) eingeschaltet und nicht stumm sein.
+- Windows und macOS fragen nach dem Mikrofon-Zugriff (siehe [Windows](#windows) und [macOS](#macos)). Unter Linux muss das Mikrofon im Audio-Server des Desktops (PipeWire/PulseAudio) eingeschaltet und nicht stumm sein.
 
 ## Bedienung
 
@@ -302,10 +333,10 @@ Dieses Projekt selbst steht unter Apache-2.0 (siehe [LICENSE](LICENSE)). Die Pro
 | Bestandteil | Lizenz | Hinweis |
 |---|---|---|
 | Rubber Band (über `pylibrb`) | GPL (Rubber Band: GPL-2.0 oder neuer, `pylibrb`: GPL-2.0), kommerzielle Lizenz beim Hersteller möglich | wird nicht mitgeliefert, nur auf Wunsch des Nutzers geladen, siehe unten |
-| PortAudio (über `sounddevice`) | MIT-ähnlich | wird mit dem Windows-Installer ausgeliefert |
-| Qt / PySide6 | LGPL-3.0 (Qt for Python), Qt zusätzlich auch GPL und kommerziell | wird mit dem Windows-Installer ausgeliefert; die LGPL verlangt u. a. den Lizenztext und die Möglichkeit, die Bibliothek auszutauschen |
+| PortAudio (über `sounddevice`) | MIT-ähnlich | wird mit dem Windows-Installer und der Mac-App ausgeliefert |
+| Qt / PySide6 | LGPL-3.0 (Qt for Python), Qt zusätzlich auch GPL und kommerziell | wird mit dem Windows-Installer und der Mac-App ausgeliefert; die LGPL verlangt u. a. den Lizenztext und die Möglichkeit, die Bibliothek auszutauschen |
 
-Ehrlicher Hinweis zu Rubber Band: Rubber Band steht unter der GPL. Die Loopstation liefert es nicht aus: weder der Windows-Installer noch das Quellcode-Archiv enthalten es, und die App lädt nichts nach. Es kommt nur auf ausdrücklichen Wunsch des Nutzers auf dessen Rechner (Installer-Haken, Zustimmung in `install-linux.sh` oder eigenes `pip install pylibrb`). Die GPL des geladenen Pakets und ihre Pflichten bleiben bei dem, der es lädt und weitergibt. Wer einen Rechner oder ein Abbild mit installiertem Rubber Band weitergibt, löst die GPL-Pflichten aus (vor allem das Angebot des Quellcodes), solange keine kommerzielle Lizenz vorliegt. Rechtlich bewertet das hier niemand; vor einer Weitergabe also Lizenzen prüfen oder die kommerzielle Lizenz klären.
+Ehrlicher Hinweis zu Rubber Band: Rubber Band steht unter der GPL. Die Loopstation liefert es nicht aus: weder der Windows-Installer noch die Mac-App oder das Quellcode-Archiv enthalten es, und die App lädt nichts nach. Es kommt nur auf ausdrücklichen Wunsch des Nutzers auf dessen Rechner (Installer-Haken, Zustimmung in `install-linux.sh` oder eigenes `pip install pylibrb`). Die GPL des geladenen Pakets und ihre Pflichten bleiben bei dem, der es lädt und weitergibt. Wer einen Rechner oder ein Abbild mit installiertem Rubber Band weitergibt, löst die GPL-Pflichten aus (vor allem das Angebot des Quellcodes), solange keine kommerzielle Lizenz vorliegt. Rechtlich bewertet das hier niemand; vor einer Weitergabe also Lizenzen prüfen oder die kommerzielle Lizenz klären.
 
 ## Daten
 
@@ -324,7 +355,7 @@ ruff check .
 
 Die Tests brauchen weder Audiogerät noch Launchpad (Audio, MIDI und Uhr werden nachgebaut, die Oberfläche läuft mit `QT_QPA_PLATFORM=offscreen`).
 
-Aufbau: `loopstation/store.py` (Ereignis-Protokoll), `state.py` (Zustand und Nachspielen), `controller.py` (Bedienlogik ohne Qt), `audio/` (Aufnahme und Wiedergabe, `audio/sync.py` rechnet das Loop-Raster), `midi/` (Launchpad), `clips.py` (Merkzettel zu lauter Aufnahmen), `gui/` (Oberfläche), `sets.py` und `session.py` (Sets schreiben, lesen, Sitzung tauschen), `installed.py` (Start der installierten App mit Datenordner im Benutzerprofil), `packaging/windows/` (PyInstaller-Spec, Inno-Setup-Skript, App-Symbol).
+Aufbau: `loopstation/store.py` (Ereignis-Protokoll), `state.py` (Zustand und Nachspielen), `controller.py` (Bedienlogik ohne Qt), `audio/` (Aufnahme und Wiedergabe, `audio/sync.py` rechnet das Loop-Raster), `midi/` (Launchpad), `clips.py` (Merkzettel zu lauter Aufnahmen), `gui/` (Oberfläche), `sets.py` und `session.py` (Sets schreiben, lesen, Sitzung tauschen), `installed.py` (Start der installierten App mit Datenordner im Benutzerprofil), `packaging/windows/` (PyInstaller-Spec, Inno-Setup-Skript, App-Symbol), `packaging/macos/` (PyInstaller-Spec der Mac-App; Startskript, Symbol und feste Versionen teilt sie mit Windows).
 
 ## License
 

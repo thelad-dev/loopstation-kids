@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -14,12 +15,19 @@ from loopstation.config import load_settings
 
 def test_user_data_dir_prefers_localappdata(tmp_path: Path) -> None:
     env = {"LOCALAPPDATA": str(tmp_path / "local"), "APPDATA": str(tmp_path / "roaming")}
-    assert installed.user_data_dir(env) == tmp_path / "local" / "Loopstation"
+    assert installed.user_data_dir(env, "win32") == tmp_path / "local" / "Loopstation"
 
 
 def test_user_data_dir_falls_back_to_appdata_then_xdg(tmp_path: Path) -> None:
-    assert installed.user_data_dir({"APPDATA": str(tmp_path)}) == tmp_path / "Loopstation"
-    assert installed.user_data_dir({"XDG_DATA_HOME": str(tmp_path)}) == tmp_path / "Loopstation"
+    assert installed.user_data_dir({"APPDATA": str(tmp_path)}, "win32") == tmp_path / "Loopstation"
+    assert installed.user_data_dir({"XDG_DATA_HOME": str(tmp_path)}, "linux") == tmp_path / "Loopstation"
+
+
+def test_user_data_dir_on_macos_is_application_support(tmp_path: Path) -> None:
+    # Outside the .app, so replacing the app with a newer one never touches it.
+    env = {"HOME": str(tmp_path), "XDG_DATA_HOME": str(tmp_path / "xdg")}
+    expected = tmp_path / "Library" / "Application Support" / "Loopstation"
+    assert installed.user_data_dir(env, "darwin") == expected
 
 
 def test_bundled_settings_is_the_repo_default_and_valid() -> None:
@@ -65,6 +73,7 @@ def test_main_runs_app_in_data_dir_and_logs_without_console(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("HOME", str(tmp_path))  # where macOS keeps the data folder
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "stdout", None)
     monkeypatch.setattr(sys, "stderr", None)
@@ -85,25 +94,49 @@ def test_main_runs_app_in_data_dir_and_logs_without_console(
         if log is not None:
             log.close()
 
-    data_dir = tmp_path / "Loopstation"
+    data_dir = installed.user_data_dir()
+    assert data_dir.is_relative_to(tmp_path)
     assert seen == {"cwd": data_dir, "argv": ["--config", str(tmp_path / "x.toml")]}
     assert (data_dir / "settings.toml").is_file()
     assert "hello from the app" in (data_dir / "loopstation.log").read_text(encoding="utf-8")
     assert os.path.samefile(Path.cwd(), data_dir)
 
 
-def test_make_icon_writes_a_multi_size_ico(tmp_path: Path) -> None:
-    import importlib.util
-    import struct
+@pytest.mark.parametrize(
+    ("platform", "frozen", "tty", "expected"),
+    [
+        ("darwin", True, False, True),  # opened from the Finder
+        ("darwin", True, True, False),  # started in a terminal
+        ("darwin", False, False, False),  # from the source code, output may be piped
+        ("linux", True, False, False),
+    ],
+)
+def test_lacks_console_for_a_finder_start(
+    monkeypatch: pytest.MonkeyPatch, platform: str, frozen: bool, tty: bool, expected: bool
+) -> None:
+    stream = types.SimpleNamespace(isatty=lambda: tty)
+    monkeypatch.setattr(installed, "sys", types.SimpleNamespace(
+        platform=platform, frozen=frozen, stdout=stream, stderr=stream))
+    assert installed.lacks_console() is expected
 
-    from PySide6.QtGui import QGuiApplication, QImage
+
+def load_make_icon():
+    import importlib.util
 
     script = Path(__file__).resolve().parent.parent / "packaging" / "windows" / "make_icon.py"
     spec = importlib.util.spec_from_file_location("make_icon", script)
     assert spec is not None and spec.loader is not None
     make_icon = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(make_icon)
+    return make_icon
 
+
+def test_make_icon_writes_a_multi_size_ico(tmp_path: Path) -> None:
+    import struct
+
+    from PySide6.QtGui import QGuiApplication, QImage
+
+    make_icon = load_make_icon()
     _app = QGuiApplication.instance() or QGuiApplication([])
     out = tmp_path / "icon.ico"
     assert make_icon.main([str(out)]) == 0
@@ -113,6 +146,29 @@ def test_make_icon_writes_a_multi_size_ico(tmp_path: Path) -> None:
     widths = [data[6 + 16 * i] or 256 for i in range(count)]
     assert widths == sorted(make_icon.SIZES)
     assert not QImage(str(out)).isNull()
+
+
+def test_make_icon_writes_an_icns_for_macos(tmp_path: Path) -> None:
+    import struct
+
+    from PySide6.QtGui import QGuiApplication, QImage
+
+    make_icon = load_make_icon()
+    _app = QGuiApplication.instance() or QGuiApplication([])
+    out = tmp_path / "icon.icns"
+    assert make_icon.main([str(out)]) == 0
+    data = out.read_bytes()
+    assert data[:4] == b"icns" and struct.unpack_from(">I", data, 4)[0] == len(data)
+    sizes: dict[bytes, int] = {}
+    offset = 8
+    while offset < len(data):
+        kind, length = struct.unpack_from(">4sI", data, offset)
+        image = QImage.fromData(data[offset + 8 : offset + length], "PNG")
+        assert image.width() == image.height()
+        assert image.pixelColor(0, 0).alpha() == 0  # macOS icons keep a transparent margin
+        sizes[kind] = image.width()
+        offset += length
+    assert sizes == dict(make_icon.ICNS_TYPES)
 
 
 def test_config_arg_is_resolved_against_start_folder(tmp_path: Path) -> None:

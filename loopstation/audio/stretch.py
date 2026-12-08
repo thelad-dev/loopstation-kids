@@ -367,6 +367,9 @@ def install_hint() -> str:
     if sys.platform == "win32":
         return ("Zum Nachinstallieren den Loopstation-Installer erneut ausführen und "
                 "„Rubber Band (GPL) herunterladen“ ankreuzen.")
+    if sys.platform == "darwin":
+        return ("Die Mac-App kann Rubber Band nicht nachinstallieren; aus dem Quellcode geht es mit "
+                "„pip install pylibrb“ in der Umgebung der Loopstation.")
     return ("Zum Nachinstallieren scripts/install-linux.sh erneut aufrufen und der Frage zustimmen "
             "(oder --rubberband), oder „pip install pylibrb“ in der Umgebung der Loopstation.")
 

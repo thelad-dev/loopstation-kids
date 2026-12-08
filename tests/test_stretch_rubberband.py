@@ -134,6 +134,9 @@ def test_install_hint_names_the_way_for_each_platform(monkeypatch):
     monkeypatch.setattr(stretch_module.sys, "platform", "linux")
     hint = stretch_module.install_hint()
     assert "install-linux.sh" in hint and "pip install pylibrb" in hint
+    monkeypatch.setattr(stretch_module.sys, "platform", "darwin")
+    hint = stretch_module.install_hint()
+    assert "Mac-App" in hint and "install-linux.sh" not in hint and "nachinstallieren" in hint
 
 
 def test_installed_but_broken_library_is_reported_as_unusable(monkeypatch):

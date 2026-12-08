@@ -1,10 +1,10 @@
-"""Draw the app icon (a small 4 x 3 pad grid) and save it as a Windows .ico file.
+"""Draw the app icon (a small 4 x 3 pad grid) and save it as .ico (Windows) or .icns (macOS).
 
-Usage: python packaging/windows/make_icon.py <out.ico>
+Usage: python packaging/windows/make_icon.py <out.ico | out.icns>
 
 The icon is drawn with Qt at every size, so no binary image lives in the
-repository. The .ico file holds one PNG per size, which Windows Vista and
-newer read directly.
+repository. Both file formats hold one PNG per size, which Windows Vista and
+newer and macOS read directly.
 """
 
 from __future__ import annotations
@@ -15,6 +15,13 @@ import sys
 from pathlib import Path
 
 SIZES = (16, 24, 32, 48, 64, 128, 256)
+# ICNS element type -> pixel size (the PNG types: 16 to 512 pt, normal and Retina).
+ICNS_TYPES = (
+    (b"ic11", 32), (b"ic12", 64), (b"ic07", 128), (b"ic13", 256),
+    (b"ic08", 256), (b"ic14", 512), (b"ic09", 512), (b"ic10", 1024),
+)
+# Apple's icon grid: the rounded square covers 824 of 1024 pixels, the rest stays transparent.
+ICNS_MARGIN = 100 / 1024
 # Pad colours from loopstation.gui.widgets, row by row.
 GRID = (
     ("#FFD60A", "#32D74B", "#F2F2F2", "#FFD60A"),
@@ -24,7 +31,8 @@ GRID = (
 BACKGROUND = "#0E0E10"
 
 
-def render_png(size: int) -> bytes:
+def render_png(size: int, margin: float = 0.0) -> bytes:
+    """The icon as a ``size`` pixel PNG; ``margin`` is the transparent border as a share of it."""
     from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRectF, Qt
     from PySide6.QtGui import QColor, QImage, QPainter
 
@@ -33,6 +41,8 @@ def render_png(size: int) -> bytes:
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setPen(Qt.PenStyle.NoPen)
+    painter.translate(size * margin, size * margin)
+    painter.scale(1 - 2 * margin, 1 - 2 * margin)
     painter.setBrush(QColor(BACKGROUND))
     painter.drawRoundedRect(QRectF(0, 0, size, size), size * 0.18, size * 0.18)
 
@@ -71,6 +81,14 @@ def build_ico(images: dict[int, bytes]) -> bytes:
     return header + entries + payload
 
 
+def build_icns(images: dict[int, bytes]) -> bytes:
+    """ICNS container with PNG payloads (magic and total length, then type, length, data per image)."""
+    body = b"".join(
+        kind + struct.pack(">I", 8 + len(images[size])) + images[size] for kind, size in ICNS_TYPES
+    )
+    return b"icns" + struct.pack(">I", 8 + len(body)) + body
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(__doc__.strip().splitlines()[2], file=sys.stderr)
@@ -81,7 +99,11 @@ def main(argv: list[str]) -> int:
     _app = QGuiApplication.instance() or QGuiApplication([])
     out = Path(argv[0])
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(build_ico({size: render_png(size) for size in SIZES}))
+    if out.suffix == ".icns":
+        images = {size: render_png(size, ICNS_MARGIN) for _, size in ICNS_TYPES}
+        out.write_bytes(build_icns(images))
+    else:
+        out.write_bytes(build_ico({size: render_png(size) for size in SIZES}))
     return 0
 
 

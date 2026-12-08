@@ -91,8 +91,8 @@ def test_windows_workflow_runs_the_consent_and_failure_paths():
 
 
 @pytest.mark.skipif(
-    sys.platform == "win32" or shutil.which("bash") is None,
-    reason="needs a real bash (on Windows bash is the WSL launcher stub)",
+    sys.platform in ("win32", "darwin") or shutil.which("bash") is None,
+    reason="the Linux install script; on Windows bash is the WSL launcher stub",
 )
 @pytest.mark.parametrize(
     ("args", "installs"),
