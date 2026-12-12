@@ -5,7 +5,7 @@ sound card, so the grid, the onset shift, the stretch, the seam and the limiter
 are the real code. Everything goes through the public methods the screen and the
 Launchpad use; sets go through ``SetSession``. No hardware, no display.
 
-Plan "loopstation-kids-verbesserungsplan.md": first recording fixes the bar (onset
+Covered: first recording fixes the bar (onset
 shift for that take only), more pads fit into it, undo and redo keep the bar,
 the loop seam is soft, the ceiling holds, sets keep the undo steps, export is
 exact, markers travel with their sample and end up as cue points.
